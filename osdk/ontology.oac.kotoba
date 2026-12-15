@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0311
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.marinefishingfleetoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0311")
+  (:iri-base "https://itonami.cloud/ns/marine-fishing-fleet-operations#")
+
+  (class :marine-fishing-fleet-operations/Vessel
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-fishing-fleet-operations/DomainGovernedArtifact])
+    (:primary-key :marine-fishing-fleet-operations/entityId)
+    (:required [:marine-fishing-fleet-operations/entityId :marine-fishing-fleet-operations/vesselName :marine-fishing-fleet-operations/registrationNumber :marine-fishing-fleet-operations/homePort :marine-fishing-fleet-operations/grossTonnage :marine-fishing-fleet-operations/commissionDate :marine-fishing-fleet-operations/isActive])
+    (:invariant "Vessel navigation, gear operation, and catch decisions remain the vessel captain's exclusive human authority at sea; this ontology is coordi")
+    (:meaning "governor"))
+
+  (class :marine-fishing-fleet-operations/CatchRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-fishing-fleet-operations/DomainGovernedArtifact])
+    (:primary-key :marine-fishing-fleet-operations/entityId)
+    (:required [:marine-fishing-fleet-operations/entityId :marine-fishing-fleet-operations/speciesCode :marine-fishing-fleet-operations/speciesName :marine-fishing-fleet-operations/quantityKilograms :marine-fishing-fleet-operations/quotaRemainingTonnes :marine-fishing-fleet-operations/logTimestamp :marine-fishing-fleet-operations/isVerified])
+    (:invariant "Every catch record must be immutable once logged and linked to exactly one vessel and one quota allocation.")
+    (:meaning "audit-ledger"))
+
+  (class :marine-fishing-fleet-operations/VesselMaintenanceTask
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-fishing-fleet-operations/DomainGovernedArtifact])
+    (:primary-key :marine-fishing-fleet-operations/entityId)
+    (:required [:marine-fishing-fleet-operations/entityId :marine-fishing-fleet-operations/taskDescription :marine-fishing-fleet-operations/category :marine-fishing-fleet-operations/estimatedCostUsd :marine-fishing-fleet-operations/scheduledDate :marine-fishing-fleet-operations/isCompleted])
+    (:invariant "Any safety concern with severityLevel >= 4 must be escalated to the vessel captain within the same operational cycle.")
+    (:meaning "safety-escalation"))
+
+  (class :marine-fishing-fleet-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-fishing-fleet-operations/DomainGovernedArtifact])
+    (:primary-key :marine-fishing-fleet-operations/entityId)
+    (:required [:marine-fishing-fleet-operations/entityId :marine-fishing-fleet-operations/concernType :marine-fishing-fleet-operations/severityLevel :marine-fishing-fleet-operations/description :marine-fishing-fleet-operations/reportedTimestamp :marine-fishing-fleet-operations/isEscalated])
+    (:invariant "Consumed tonnes across all catch records linked to a FleetQuotaAllocation must never exceed allocatedTonnes.")
+    (:meaning "quota-tracking"))
+
+  (class :marine-fishing-fleet-operations/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-fishing-fleet-operations/DomainGovernedArtifact])
+    (:primary-key :marine-fishing-fleet-operations/entityId)
+    (:required [:marine-fishing-fleet-operations/entityId :marine-fishing-fleet-operations/orderType :marine-fishing-fleet-operations/totalCostUsd :marine-fishing-fleet-operations/requestedDate :marine-fishing-fleet-operations/isApproved :marine-fishing-fleet-operations/supplierName])
+    (:invariant "A SupplyOrder cannot transition to isApproved=true without passing through the governance review step.")
+    (:meaning "approval-gate"))
+
+  (class :marine-fishing-fleet-operations/FleetQuotaAllocation
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-fishing-fleet-operations/DomainGovernedArtifact])
+    (:primary-key :marine-fishing-fleet-operations/entityId)
+    (:required [:marine-fishing-fleet-operations/entityId :marine-fishing-fleet-operations/speciesCode :marine-fishing-fleet-operations/allocatedTonnes :marine-fishing-fleet-operations/consumedTonnes :marine-fishing-fleet-operations/seasonStart :marine-fishing-fleet-operations/seasonEnd])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A quota allocation record tracking remaining catch limits per species for the fleet."))
+
+  (relation :marine-fishing-fleet-operations/vesselCatchRecords
+    (:from :marine-fishing-fleet-operations/Vessel)
+    (:to :marine-fishing-fleet-operations/CatchRecord)
+    (:foreign-key :marine-fishing-fleet-operations/entityId))
+
+  (relation :marine-fishing-fleet-operations/vesselMaintenanceTasks
+    (:from :marine-fishing-fleet-operations/Vessel)
+    (:to :marine-fishing-fleet-operations/VesselMaintenanceTask)
+    (:foreign-key :marine-fishing-fleet-operations/entityId))
+
+  (relation :marine-fishing-fleet-operations/vesselSafetyConcerns
+    (:from :marine-fishing-fleet-operations/Vessel)
+    (:to :marine-fishing-fleet-operations/SafetyConcern)
+    (:foreign-key :marine-fishing-fleet-operations/entityId))
+
+  (relation :marine-fishing-fleet-operations/supplyOrderVessels
+    (:from :marine-fishing-fleet-operations/SupplyOrder)
+    (:to :marine-fishing-fleet-operations/Vessel)
+    (:foreign-key :marine-fishing-fleet-operations/entityId))
+
+  (relation :marine-fishing-fleet-operations/catchRecordQuotaAllocations
+    (:from :marine-fishing-fleet-operations/CatchRecord)
+    (:to :marine-fishing-fleet-operations/FleetQuotaAllocation)
+    (:foreign-key :marine-fishing-fleet-operations/entityId))
+
+  (action :marine-fishing-fleet-operations/log-catch-record
+    (:target :marine-fishing-fleet-operations/CatchRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new catch record entry with species, quantity, and quota-tracking data for administrative purposes."))
+
+  (action :marine-fishing-fleet-operations/propose-maintenance-task
+    (:target :marine-fishing-fleet-operations/VesselMaintenanceTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a proposed engine, gear, or hull maintenance task for a vessel."))
+
+  (action :marine-fishing-fleet-operations/flag-safety-concern
+    (:target :marine-fishing-fleet-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a vessel-safety or weather concern that escalates to the captain and crew."))
+
+  (action :marine-fishing-fleet-operations/submit-supply-order
+    (:target :marine-fishing-fleet-operations/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a procurement proposal for fuel, gear, or provisions."))
+
+  (action :marine-fishing-fleet-operations/update-quota-allocation
+    (:target :marine-fishing-fleet-operations/FleetQuotaAllocation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adjust the consumed tonnes or season dates on a fleet quota allocation record."))
+
+)
