@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CatchRecord } from './CatchRecord.js';
+import type { Isic0311SchemeEntry } from './Isic0311SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FleetQuotaAllocation {
+export namespace Isic0311Receipt {
   export type PropertyKeys =
-    | 'allocatedTonnes'
-    | 'consumedTonnes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'seasonEnd'
-    | 'seasonStart'
-    | 'speciesCode'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly catchRecord: $SingleLinkAccessor<CatchRecord>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic0311SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllocatedTonnes'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allocatedTonnes: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConsumedTonnes'
-     */
-    readonly consumedTonnes: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,12 +58,6 @@ export namespace FleetQuotaAllocation {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +70,39 @@ export namespace FleetQuotaAllocation {
     /**
      *   property status: active
      *
-     *   display name: 'SeasonEnd'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly seasonEnd: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeasonStart'
+     *   display name: 'ReceiptId'
      */
-    readonly seasonStart: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SpeciesCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly speciesCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace FleetQuotaAllocation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FleetQuotaAllocation, FleetQuotaAllocation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic0311Receipt, Isic0311Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FleetQuotaAllocation.Props = keyof FleetQuotaAllocation.Props,
-  > = $Osdk.Instance<FleetQuotaAllocation, OPTIONS, K>;
+    K extends keyof Isic0311Receipt.Props = keyof Isic0311Receipt.Props,
+  > = $Osdk.Instance<Isic0311Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FleetQuotaAllocation.Props = keyof FleetQuotaAllocation.Props,
+    K extends keyof Isic0311Receipt.Props = keyof Isic0311Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FleetQuotaAllocation extends $ObjectTypeDefinition {
+export interface Isic0311Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FleetQuotaAllocation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic0311Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FleetQuotaAllocation.ObjectSet;
-    props: FleetQuotaAllocation.Props;
-    linksType: FleetQuotaAllocation.Links;
-    strictProps: FleetQuotaAllocation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FleetQuotaAllocation';
-    description: 'A quota allocation record tracking remaining catch limits per species for the fleet.';
-    displayName: 'Fleet Quota Allocation';
+    objectSet: Isic0311Receipt.ObjectSet;
+    props: Isic0311Receipt.Props;
+    linksType: Isic0311Receipt.Links;
+    strictProps: Isic0311Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic0311Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-0311.';
+    displayName: 'ISIC-0311 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,24 @@ export interface FleetQuotaAllocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catchRecord: $ObjectMetadata.Link<CatchRecord, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic0311SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AllocatedTonnes'
+       *   display name: 'CanonicalTargetId'
        */
-      allocatedTonnes: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConsumedTonnes'
-       */
-      consumedTonnes: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +193,6 @@ export interface FleetQuotaAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +205,39 @@ export interface FleetQuotaAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SeasonEnd'
+       *   display name: 'OntologyVerificationState'
        */
-      seasonEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeasonStart'
+       *   display name: 'ReceiptId'
        */
-      seasonStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpeciesCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      speciesCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface FleetQuotaAllocation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.FleetQuotaAllocation';
+    rid: 'ri.Isic0311Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FleetQuotaAllocation = {
+export const Isic0311Receipt = {
   type: 'object',
-  apiName: 'FleetQuotaAllocation',
+  apiName: 'Isic0311Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FleetQuotaAllocation',
+    rid: 'ri.Isic0311Receipt',
   },
-} satisfies FleetQuotaAllocation & { internalDoNotUseMetadata: { rid: string } } as FleetQuotaAllocation;
+} satisfies Isic0311Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic0311Receipt;
